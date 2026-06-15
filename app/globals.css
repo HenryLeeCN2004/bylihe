@@ -1,0 +1,250 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --page-bg: #f5f5f7;
+  --ink: #111113;
+  --muted: #6e6e73;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --card-radius: 30px; /* 卡片圆角：这里调作品卡片、媒体区域的整体圆角 */
+  --media-radius: 24px; /* 小卡片图片/视频圆角：这里调卡片里媒体区域的圆角 */
+  --shadow-strength: 0 24px 80px rgba(0, 0, 0, 0.12); /* 阴影强度：数值越大越“浮” */
+  --reveal-distance: 28px; /* 淡入距离：元素进入视口前向下偏移的距离 */
+  --reveal-speed: 820ms; /* 动画速度：全站 reveal 的基础速度 */
+  --hover-scale: 1.018; /* hover 放大比例：作品卡片悬停时的整体缩放 */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth; /* 是否关闭平滑滚动：改成 auto 即可关闭 */
+  background: var(--page-bg);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.92), rgba(245, 245, 247, 0) 36rem),
+    linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 42%, #ededf0 100%);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  font-feature-settings: "kern";
+  text-rendering: geometricPrecision;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(17, 17, 19, 0.12);
+}
+
+.site-shell {
+  width: min(100% - 32px, 1180px);
+  margin-inline: auto;
+}
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 80;
+  height: 2px;
+  width: calc(var(--scroll-progress, 0) * 100%);
+  background: linear-gradient(90deg, rgba(17, 17, 19, 0.18), rgba(17, 17, 19, 0.78));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.soft-glass {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 16px 48px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.reveal {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(0, var(--reveal-distance), 0);
+  transition:
+    opacity var(--reveal-speed) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--reveal-speed) cubic-bezier(0.22, 1, 0.36, 1),
+    filter var(--reveal-speed) cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms); /* 动画速度/延迟：组件里传 delay 可逐个错开 */
+  will-change: opacity, transform, filter;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0);
+}
+
+.media-mask {
+  border-radius: var(--card-radius); /* 视频/图片圆角：详情页默认使用大圆角，小卡片会单独覆盖 */
+  overflow: hidden;
+  background: #d9d9dd;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset;
+  transform: translateZ(0);
+}
+
+.work-card-media {
+  border-radius: var(--media-radius); /* 小卡片媒体圆角：修复卡片内图片/视频边角不完整 */
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.placeholder-visual {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 35% 18%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 25rem),
+    linear-gradient(135deg, #f8f8fa 0%, #d8d8dd 46%, #a8a8ae 100%);
+}
+
+.placeholder-visual::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0) 68%);
+  filter: blur(26px);
+}
+
+.dark-band {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 34rem),
+    linear-gradient(180deg, #151517 0%, #050506 100%);
+  color: #f5f5f7;
+}
+
+@keyframes heroIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0); /* Hero 淡入距离：调 18px 控制标题上移幅度 */
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+.mega-menu-item {
+  animation: megaMenuItemIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mega-menu-panel {
+  overflow: hidden;
+  transform-origin: top center;
+  animation: megaMenuPanelIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mega-menu-scrim {
+  animation: megaMenuScrimIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes megaMenuItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes megaMenuPanelIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes megaMenuScrimIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(24px);
+  }
+}
+
+.gallery-detail-media {
+  aspect-ratio: 4 / 3; /* 点开后的图片比例：这里统一控制为 4:3 */
+}
+
+.gallery-shell,
+.gallery-stage {
+  align-items: start;
+  overflow-anchor: none; /* 防止点开大卡片时浏览器滚动锚定把卡片位置推下去 */
+}
+
+@keyframes galleryCardFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes galleryCardFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --reveal-distance: 0px; /* reduce motion：关闭位移 */
+    --reveal-speed: 1ms; /* reduce motion：几乎关闭动画 */
+    --hover-scale: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .reveal {
+    filter: none;
+  }
+}
