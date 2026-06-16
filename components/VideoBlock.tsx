@@ -99,7 +99,7 @@ export default function VideoBlock({
   }, [autoPlay, showVideo, youtubeEmbedUrl]);
 
   return (
-    <div ref={blockRef} className={`media-mask relative isolate h-full min-h-[320px] ${className}`}>
+    <div ref={blockRef} className={`media-mask relative isolate h-full min-h-[180px] sm:min-h-[320px] ${className}`}>
       {youtubeEmbedUrl ? (
         <iframe
           ref={iframeRef}

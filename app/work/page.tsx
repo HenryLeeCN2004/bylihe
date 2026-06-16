@@ -4,161 +4,172 @@ import { useMemo, useState } from "react";
 import Header from "@/components/Header";
 import Reveal from "@/components/Reveal";
 import { useLanguage } from "@/components/LanguageProvider";
+import { researchItems } from "@/app/data/research";
 import { works } from "@/app/data/works";
 import { t } from "@/app/data/site";
 
-const practiceLinks = [
-  {
-    label: { en: "Product Design", zh: "产品设计" },
-    match: "Product Design"
-  },
-  {
-    label: { en: "HCI Systems", zh: "HCI 系统" },
-    match: "HCI"
-  },
-  {
-    label: { en: "AI Research", zh: "AI 研究" },
-    match: "AI"
-  },
-  {
-    label: { en: "Industrial Design", zh: "工业设计" },
-    match: "Industrial"
-  }
-];
+type ActivePreview = {
+  type: "work" | "research";
+  slug: string;
+};
 
 export default function AllWorksPage() {
   const { language } = useLanguage();
-  const [activeSlug, setActiveSlug] = useState(works[0]?.slug ?? "");
-  const activeWork = works.find((work) => work.slug === activeSlug) ?? works[0];
-  const years = useMemo(() => Array.from(new Set(works.map((work) => work.year))).sort().reverse(), []);
+  const [activePreview, setActivePreview] = useState<ActivePreview>({
+    type: "work",
+    slug: works[0]?.slug ?? ""
+  });
+  const sortedResearch = useMemo(
+    () => [...researchItems].sort((a, b) => Number(b.year) - Number(a.year)),
+    []
+  );
+  const activeWork =
+    activePreview.type === "work"
+      ? works.find((work) => work.slug === activePreview.slug) ?? works[0]
+      : null;
+  const activeResearch =
+    activePreview.type === "research"
+      ? sortedResearch.find((item) => item.slug === activePreview.slug) ?? sortedResearch[0]
+      : null;
+  const previewHref = activeWork
+    ? `/work/${activeWork.slug}`
+    : activeResearch
+      ? `/research/${activeResearch.slug}`
+      : "#";
+  const previewImage = activeWork
+    ? activeWork.coverImage
+    : activeResearch
+      ? activeResearch.coverImage ?? activeResearch.heroImage ?? activeResearch.poster
+      : undefined;
+  const previewTitle = activeWork
+    ? t(activeWork.subtitle, language)
+    : activeResearch
+      ? t(activeResearch.title, language)
+      : "";
+  const previewDescription = activeWork
+    ? t(activeWork.description, language)
+    : activeResearch
+      ? t(activeResearch.abstract, language)
+      : "";
+  const previewMeta = activeWork
+    ? [activeWork.year, activeWork.category.map((category) => t(category, language)).join(" / ")]
+    : activeResearch
+      ? [
+          activeResearch.year,
+          activeResearch.venue,
+          activeResearch.tags.map((tag) => t(tag, language)).join(" / ")
+        ]
+      : [];
 
   return (
     <>
       <Header forceDark />
-      <main className="dark-band min-h-screen pt-24 text-white">
-        <section className="site-shell pb-24 pt-4">
+      <main className="dark-band min-h-screen pt-20 text-white sm:pt-24">
+        <section className="site-shell pb-20 pt-4 sm:pb-24">
           <a
             href="/#work"
-            className="mb-12 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-4 py-2 text-sm font-medium text-white/72 transition duration-300 hover:border-white/28 hover:bg-white hover:text-black"
+            className="mb-10 inline-flex min-h-11 items-center rounded-full border border-white/12 bg-white/[0.06] px-5 py-2 text-sm font-medium text-white/72 transition duration-300 hover:border-white/28 hover:bg-white hover:text-black sm:mb-12"
           >
-            <span aria-hidden="true">←</span>
-            {language === "zh" ? "返回" : "Back"}
+            Back
           </a>
-          <Reveal className="grid gap-14 lg:grid-cols-[1.3fr_0.8fr_0.9fr] lg:gap-20">
+          <Reveal className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(320px,0.9fr)] lg:gap-16">
             <div>
               <p className="text-sm font-medium text-white/38">
-                {language === "zh" ? "探索作品" : "Explore Work"}
+                Work
               </p>
-              <div className="mt-8 space-y-3">
+              <div className="mt-6 grid gap-3 sm:mt-8 sm:gap-4">
                 {works.map((work) => {
-                  const isActive = activeWork?.slug === work.slug;
+                  const isActive = activePreview.type === "work" && activePreview.slug === work.slug;
                   return (
                     <a
                       key={work.slug}
                       href={`/work/${work.slug}`}
-                      onMouseEnter={() => setActiveSlug(work.slug)}
-                      onFocus={() => setActiveSlug(work.slug)}
-                      className={`group flex items-center justify-between gap-5 rounded-sm py-1 text-[clamp(2rem,3.5vw,4rem)] font-semibold leading-[1.06] tracking-normal transition duration-300 ${
+                      onMouseEnter={() => setActivePreview({ type: "work", slug: work.slug })}
+                      onFocus={() => setActivePreview({ type: "work", slug: work.slug })}
+                      className={`group flex min-h-11 items-center justify-between gap-5 rounded-sm text-[clamp(1.05rem,3.2vw,1.45rem)] font-semibold leading-tight tracking-normal transition duration-300 ${
                         isActive ? "text-white" : "text-white/70 hover:text-white"
                       }`}
                     >
-                      <span>{t(work.title, language)}</span>
-                      <span className={`text-2xl transition duration-300 ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
-                        →
+                      <span className="min-w-0 flex-1 truncate">{t(work.title, language)}</span>
+                      <span className="flex shrink-0 items-center gap-3 text-xs text-white/34 transition duration-300 group-hover:text-white/56">
+                        <span>{work.year}</span>
+                        <span className={`text-lg text-white transition duration-300 ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                          →
+                        </span>
                       </span>
                     </a>
                   );
                 })}
               </div>
-              <div className="mt-10 grid gap-3 text-lg font-semibold text-white/74">
-                <a href="/#research" className="w-fit transition duration-300 hover:text-white">
-                  {language === "zh" ? "查看研究" : "View research"}
-                </a>
-              </div>
             </div>
 
-            <div className="space-y-10 pt-1">
-              <div>
-                <p className="text-sm font-medium text-white/34">
-                  {language === "zh" ? "按实践方式" : "By practice"}
-                </p>
-                <div className="mt-8 grid gap-4 text-xl font-semibold text-white/78">
-                  {practiceLinks.map((item) => {
-                    const count = works.filter((work) =>
-                      work.category.some((category) => t(category, "en").includes(item.match))
-                    ).length;
-                    return (
-                      <button
-                        key={item.match}
-                        type="button"
-                        onMouseEnter={() => {
-                          const matched = works.find((work) =>
-                            work.category.some((category) => t(category, "en").includes(item.match))
-                          );
-                          if (matched) setActiveSlug(matched.slug);
-                        }}
-                        className="flex w-fit items-baseline gap-3 text-left transition duration-300 hover:text-white"
-                      >
-                        <span>{t(item.label, language)}</span>
-                        <span className="text-sm text-white/34">{String(count).padStart(2, "0")}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <p className="text-sm font-medium text-white/34">
-                  {language === "zh" ? "年份" : "Years"}
-                </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  {years.map((year) => (
-                    <button
-                      key={year}
-                      type="button"
-                      onMouseEnter={() => {
-                        const matched = works.find((work) => work.year === year);
-                        if (matched) setActiveSlug(matched.slug);
-                      }}
-                      className="rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-white/58 transition duration-300 hover:border-white/28 hover:text-white"
+            <div className="pt-1">
+              <p className="text-sm font-medium text-white/34">
+                Research
+              </p>
+              <div className="mt-6 grid gap-3 sm:mt-8 sm:gap-4">
+                {sortedResearch.map((item) => {
+                  const isActive = activePreview.type === "research" && activePreview.slug === item.slug;
+                  return (
+                    <a
+                      key={item.slug}
+                      href={`/research/${item.slug}`}
+                      onMouseEnter={() => setActivePreview({ type: "research", slug: item.slug })}
+                      onFocus={() => setActivePreview({ type: "research", slug: item.slug })}
+                      className={`group flex min-h-11 items-start justify-between gap-5 rounded-sm text-[clamp(1.05rem,3.2vw,1.45rem)] font-semibold leading-tight transition duration-300 ${
+                        isActive ? "text-white" : "text-white/70 hover:text-white"
+                      }`}
                     >
-                      {year}
-                    </button>
-                  ))}
-                </div>
+                      <span className="min-w-0 flex-1 overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
+                        {t(item.title, language)}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-3 text-xs text-white/34 transition duration-300 group-hover:text-white/56">
+                        <span>{item.year}</span>
+                        <span className={`text-lg text-white transition duration-300 ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                          →
+                        </span>
+                      </span>
+                    </a>
+                  );
+                })}
               </div>
             </div>
 
-            {activeWork ? (
+            {activeWork || activeResearch ? (
               <aside className="pt-1">
                 <p className="text-sm font-medium text-white/34">
-                  {language === "zh" ? "当前项目" : "Project preview"}
+                  Preview
                 </p>
-                <a href={`/work/${activeWork.slug}`} className="group mt-8 block">
+                <a href={previewHref} className="group mt-6 block sm:mt-8">
                   <div className="overflow-hidden rounded-[22px] bg-white/[0.06]">
-                    {activeWork.coverImage ? (
+                    {previewImage ? (
                       <img
-                        src={activeWork.coverImage}
-                        alt={t(activeWork.title, language)}
+                        src={previewImage}
+                        alt={previewTitle}
                         className="aspect-[4/3] w-full object-cover opacity-88 transition duration-500 group-hover:scale-[1.025] group-hover:opacity-100"
                       />
                     ) : (
                       <div className="aspect-[4/3] bg-white/[0.08]" />
                     )}
                   </div>
-                  <div className="mt-7 flex items-center gap-3 text-sm text-white/42">
-                    <span>{activeWork.year}</span>
-                    <span className="h-1 w-1 rounded-full bg-white/24" />
-                    <span>{activeWork.category.map((category) => t(category, language)).join(" / ")}</span>
+                  <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-white/42 sm:mt-7 sm:gap-3 sm:text-sm">
+                    {previewMeta.map((item, index) => (
+                      <span key={`${item}-${index}`} className="contents">
+                        {index > 0 ? <span className="h-1 w-1 rounded-full bg-white/24" /> : null}
+                        <span>{item}</span>
+                      </span>
+                    ))}
                   </div>
-                  <h2 className="mt-4 text-3xl font-semibold leading-[1.04] tracking-normal text-white">
-                    {t(activeWork.subtitle, language)}
+                  <h2 className="mt-4 text-2xl font-semibold leading-[1.06] tracking-normal text-white sm:text-3xl sm:leading-[1.04]">
+                    {previewTitle}
                   </h2>
-                  <p className="mt-5 text-lg font-light leading-relaxed text-white/58">
-                    {t(activeWork.description, language)}
+                  <p className="mt-4 overflow-hidden text-base font-light leading-relaxed text-white/58 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4] sm:mt-5 sm:text-lg">
+                    {previewDescription}
                   </p>
                   <span className="mt-7 inline-flex text-sm font-semibold text-white/72 transition duration-300 group-hover:text-white">
-                    {language === "zh" ? "打开项目" : "Open project"} →
+                    {activeResearch
+                      ? language === "zh" ? "打开研究" : "Open research"
+                      : language === "zh" ? "打开项目" : "Open project"} →
                   </span>
                 </a>
               </aside>

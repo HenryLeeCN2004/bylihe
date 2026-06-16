@@ -62,26 +62,26 @@ export default function WorkCard({ work, index }: WorkCardProps) {
               className="work-card-media min-h-0 transition duration-700 group-hover:scale-[1.025]" // 图片 hover 放大比例：这里调 1.025；圆角跟随 --media-radius
             />
           </div>
-          <div className="flex flex-1 flex-col space-y-5 px-5 pb-6 pt-7 sm:px-6 sm:pb-7">
+          <div className="flex flex-1 flex-col space-y-4 px-4 pb-5 pt-6 sm:space-y-5 sm:px-6 sm:pb-7 sm:pt-7">
             <div className="flex flex-wrap gap-2">
               {work.category.map((tag) => (
                 <span
                   key={tag.en}
-                  className="rounded-full bg-black/[0.055] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-black/48 transition duration-300 group-hover:text-black/68"
+                  className="rounded-full bg-black/[0.055] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-black/48 transition duration-300 group-hover:text-black/68 sm:px-3 sm:text-[11px] sm:tracking-[0.14em]"
                 >
                   {t(tag, language)}
                 </span>
               ))}
             </div>
             <div>
-              <h3 className="text-3xl font-semibold tracking-normal text-black transition duration-300 group-hover:text-black/86">
+              <h3 className="text-2xl font-semibold leading-[1.04] tracking-normal text-black transition duration-300 group-hover:text-black/86 sm:text-3xl">
                 {title}
               </h3>
-              <p className="mt-2 text-base font-light text-black/54 transition duration-300 group-hover:text-black/70">
+              <p className="mt-2 text-sm font-light leading-relaxed text-black/54 transition duration-300 group-hover:text-black/70 sm:text-base">
                 {t(work.subtitle, language)}
               </p>
             </div>
-            <p className="mt-auto max-w-xl text-base font-light leading-relaxed text-black/62">
+            <p className="mt-auto max-w-xl text-sm font-light leading-relaxed text-black/62 sm:text-base">
               {t(work.description, language)}
             </p>
           </div>

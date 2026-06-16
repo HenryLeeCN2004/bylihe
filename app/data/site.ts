@@ -71,7 +71,7 @@ export const siteCopy = {
     }
   },
   detail: {
-    back: { en: "Back", zh: "返回" },
+    back: { en: "Back", zh: "Back" },
     caseStudy: { en: "Case Study", zh: "项目研究" },
     overview: { en: "Overview", zh: "概览" },
     process: { en: "Process", zh: "过程" },

@@ -41,27 +41,27 @@ export default function Footer() {
   });
 
   return (
-    <footer id="contact" className="border-t border-black/[0.08] py-16">
-      <div className="site-shell flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+    <footer id="contact" className="border-t border-black/[0.08] py-12 sm:py-16">
+      <div className="site-shell flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-10">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.22em] text-black/42">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-black/42 sm:text-sm sm:tracking-[0.22em]">
             {t(siteCopy.footer.label, language)}
           </p>
-          <h2 className="mt-5 max-w-3xl text-[clamp(2.35rem,5.1vw,4.9rem)] font-semibold leading-[0.98] tracking-normal">
+          <h2 className="mt-5 max-w-3xl text-[clamp(2rem,9.6vw,4.9rem)] font-semibold leading-[1.02] tracking-normal sm:leading-[0.98]">
             {t(siteCopy.footer.heading, language)}
           </h2>
         </div>
-        <div className="grid gap-3 text-sm text-black/62">
+        <div className="grid w-full gap-2 text-sm text-black/62 md:w-auto md:gap-3">
           {links.map(({ label, href, value }) => (
             <a
               key={label}
               href={href}
               target={href.startsWith("http") ? "_blank" : undefined}
               rel={href.startsWith("http") ? "noreferrer" : undefined}
-              className="flex min-w-60 justify-between gap-8 border-b border-black/[0.08] pb-2 transition duration-300 hover:text-black"
+              className="flex min-h-11 w-full min-w-0 flex-col justify-center gap-1 border-b border-black/[0.08] py-2 transition duration-300 hover:text-black sm:flex-row sm:justify-between sm:gap-8 md:min-w-60"
             >
               <span>{label}</span>
-              <span>{value}</span>
+              <span className="break-all text-black/52 sm:text-right">{value}</span>
             </a>
           ))}
         </div>

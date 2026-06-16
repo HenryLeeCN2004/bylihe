@@ -20,6 +20,7 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
   const [isDark, setIsDark] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeMega, setActiveMega] = useState<MegaMenuId | null>(null);
+  const [canHoverMega, setCanHoverMega] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const headerIsDark = forceDark || isDark;
@@ -42,23 +43,37 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
   const megaMenus = useMemo(() => {
     return {
       work: {
-        eyebrow: language === "zh" ? "探索作品" : "Explore Work",
+        eyebrow: "Work",
         primary: works.map((work) => ({
-            label: t(work.title, language),
-            href: `/work/${work.slug}`
-          }))
+          label: t(work.title, language),
+          href: `/work/${work.slug}`
+        }))
       },
       research: {
-        eyebrow: language === "zh" ? "探索研究" : "Explore Research",
+        eyebrow: "Research",
         primary: researchItems.slice(0, 4).map((item) => ({
-            label: `${item.venue} · ${item.year}`,
-            description: t(item.title, language),
-            href: `/research/${item.slug}`
-          }))
+          label: `${item.venue} · ${item.year}`,
+          description: t(item.title, language),
+          href: `/research/${item.slug}`
+        }))
       }
     };
   }, [language]);
-  const activeMegaMenu = activeMega ? megaMenus[activeMega] : null;
+  const activeMegaMenu = canHoverMega && activeMega ? megaMenus[activeMega] : null;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const updateHoverMode = () => {
+      setCanHoverMega(mediaQuery.matches);
+      if (!mediaQuery.matches) {
+        setActiveMega(null);
+      }
+    };
+
+    updateHoverMode();
+    mediaQuery.addEventListener("change", updateHoverMode);
+    return () => mediaQuery.removeEventListener("change", updateHoverMode);
+  }, []);
 
   useEffect(() => {
     const updateHeaderTone = () => {
@@ -99,7 +114,9 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
     <header
       onMouseLeave={() => {
         setActiveMega(null);
-        setSearchOpen(false);
+        if (canHoverMega) {
+          setSearchOpen(false);
+        }
       }}
       className={`fixed inset-x-0 top-0 z-50 backdrop-blur-2xl transition-colors duration-300 ${
         isExpanded
@@ -111,32 +128,49 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
             : "border-b border-black/[0.06] bg-[#f5f5f7]/74"
       }`}
     >
-      <nav className={`site-shell flex h-12 items-center justify-between text-[13px] transition-colors duration-300 ${headerIsDark ? "text-white" : "text-black/72"}`}>
-        <a href="/" className={`font-medium transition ${headerIsDark ? "text-white hover:text-white" : "text-black/86 hover:text-black"}`}>
+      <nav className={`site-shell flex h-14 items-center justify-between gap-3 text-[13px] transition-colors duration-300 sm:h-12 ${headerIsDark ? "text-white" : "text-black/72"}`}>
+        <a
+          href="/"
+          onClick={() => {
+            setActiveMega(null);
+            setSearchOpen(false);
+          }}
+          className={`flex h-11 shrink-0 items-center whitespace-nowrap font-medium transition ${headerIsDark ? "text-white hover:text-white" : "text-black/86 hover:text-black"}`}
+        >
           Henry Lee
         </a>
-        <div className="flex items-center gap-4 sm:gap-7">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center justify-end gap-2 overflow-x-auto sm:gap-7">
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onMouseEnter={() => {
+                if (!canHoverMega) return;
                 setSearchOpen(false);
                 setActiveMega(item.hasMega ? item.id : null);
               }}
-              onFocus={() => {
+              onClick={() => {
                 setSearchOpen(false);
-                setActiveMega(item.hasMega ? item.id : null);
+                setActiveMega(null);
               }}
-              className={`transition duration-300 ${headerIsDark ? "hover:text-white" : "hover:text-black"}`}
+              className={`flex h-11 shrink-0 items-center whitespace-nowrap px-1 transition duration-300 ${headerIsDark ? "hover:text-white" : "hover:text-black"}`}
             >
               {t(item.label, language)}
             </a>
           ))}
           <button
             type="button"
-            onClick={toggleLanguage}
-            className={`rounded-full px-3 py-1 text-[12px] font-medium transition duration-300 ${
+            onMouseEnter={() => {
+              if (!canHoverMega) return;
+              setActiveMega(null);
+              setSearchOpen(false);
+            }}
+            onClick={() => {
+              setActiveMega(null);
+              setSearchOpen(false);
+              toggleLanguage();
+            }}
+            className={`flex h-9 shrink-0 items-center rounded-full px-3 text-[12px] font-medium transition duration-300 ${
               headerIsDark
                 ? "border border-white/[0.12] bg-white px-3 py-1 text-black/70 hover:bg-white/90"
                 : "border border-black/[0.08] bg-white text-black/64 hover:border-black hover:bg-black hover:text-white"
@@ -148,14 +182,15 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
           <button
             type="button"
             onMouseEnter={() => {
+              if (!canHoverMega) return;
               setActiveMega(null);
               setSearchOpen(true);
             }}
             onClick={() => {
               setActiveMega(null);
-              setSearchOpen(true);
+              setSearchOpen((open) => (canHoverMega ? true : !open));
             }}
-            className={`flex h-8 w-8 items-center justify-center rounded-full transition duration-300 ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition duration-300 ${
               headerIsDark
                 ? "text-white hover:bg-white/10 hover:text-white"
                 : "text-black/58 hover:bg-black/[0.06] hover:text-black"
@@ -186,7 +221,7 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
       {activeMegaMenu ? (
         <>
           <div
-            className={`mega-menu-scrim pointer-events-none fixed inset-x-0 bottom-0 top-12 z-40 backdrop-blur-xl transition duration-300 ${
+            className={`mega-menu-scrim pointer-events-none fixed inset-x-0 bottom-0 top-14 z-40 backdrop-blur-xl transition duration-300 sm:top-12 ${
               headerIsDark ? "bg-black/44" : "bg-white/58"
             }`}
             aria-hidden="true"
@@ -198,7 +233,7 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
                 : "border-b border-black/[0.06] bg-[#f5f5f7]/96 text-black backdrop-blur-2xl"
             }`}
           >
-            <div className="site-shell max-h-[calc(100vh-4rem)] overflow-y-auto py-9">
+            <div className="site-shell max-h-[calc(100vh-4rem)] overflow-y-auto py-7 sm:py-9">
               <div>
                 <p className="mega-menu-item text-sm font-medium opacity-38" style={{ animationDelay: "35ms" }}>{activeMegaMenu.eyebrow}</p>
                 <div className="mt-5 grid gap-3">
@@ -212,6 +247,7 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
                       <a
                         key={`${activeMega}-${link.href}-${link.label}`}
                         href={link.href}
+                        onClick={() => setActiveMega(null)}
                         className="mega-menu-item block max-w-3xl rounded-sm py-0.5 opacity-88 transition duration-300 hover:opacity-100"
                         style={{ animationDelay: `${55 + index * 25}ms` }}
                       >
@@ -235,7 +271,7 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
       {searchOpen ? (
         <>
           <div
-            className={`mega-menu-scrim pointer-events-none fixed inset-x-0 bottom-0 top-12 z-40 backdrop-blur-xl transition duration-300 ${
+            className={`mega-menu-scrim pointer-events-none fixed inset-x-0 bottom-0 top-14 z-40 backdrop-blur-xl transition duration-300 sm:top-12 ${
               headerIsDark ? "bg-black/44" : "bg-white/58"
             }`}
             aria-hidden="true"
@@ -245,7 +281,7 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
             ? "border-b border-white/[0.08] bg-[#111113]/96 text-white backdrop-blur-2xl"
             : "border-b border-black/[0.06] bg-[#f5f5f7]/96 text-black backdrop-blur-2xl"
         }`}>
-          <div className="site-shell py-8">
+          <div className="site-shell py-7 sm:py-8">
             <label className="mega-menu-item flex items-center gap-4 border-b border-current/12 pb-4" style={{ animationDelay: "45ms" }}>
               <svg className="h-5 w-5 opacity-44" viewBox="0 0 24 24" aria-hidden="true">
                 <circle
@@ -269,7 +305,7 @@ export default function Header({ forceDark = false }: { forceDark?: boolean }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={language === "zh" ? "搜索作品、标签或年份" : "Search projects, tags, or years"}
-                className="min-w-0 flex-1 bg-transparent text-2xl font-semibold tracking-normal outline-none placeholder:text-current/32"
+                className="min-w-0 flex-1 bg-transparent text-xl font-semibold tracking-normal outline-none placeholder:text-current/32 sm:text-2xl"
               />
             </label>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
